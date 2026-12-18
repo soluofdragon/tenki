@@ -192,7 +192,7 @@ async function request(t,y,x){
   snowWindow(r.weather);
   shown=t;pin=t==='pin'?r.location:null;
   if(pin){mLat=pin.lat;mLon=pin.lon}
-  $('status').textContent=r.partial?'予報のみ表示中。警報・レーダー・凍結指数の通信に失敗しました。':'';
+  $('status').textContent=r.partial?'予報のみ表示中。警報・レーダー・公式凍結指数の通信に失敗しました。':'';
   draw(r,!!pin);
  }catch(e){
   if(id!==serial)return;
@@ -282,8 +282,18 @@ function draw(r,kz){
         $('fu').textContent='発表: '+r.freeze.updated;
         [['fn',r.freeze.night],['fm',r.freeze.morning],['fd',r.freeze.daytime]].forEach(([k,v])=>{if($(k)){$(k).textContent=v;$(k).style.color=fzCol(v)}});
       }else{
-        $('fu').textContent='この地点の凍結指数は取得できません';
-        for(const k of ['fn','fm','fd'])$(k).textContent='—';
+        $('fu').textContent='予想気温による独自判定の目安（公式指数ではありません）';
+        const today=c.time.slice(0,10);
+        const tomorrow=new Date(Date.parse(today+'T00:00:00Z')+86400000).toISOString().slice(0,10);
+        const periods=[['fn',today+'T18:00',tomorrow+'T03:00'],['fm',tomorrow+'T03:00',tomorrow+'T09:00'],['fd',tomorrow+'T09:00',tomorrow+'T18:00']];
+        for(const [k,start,end] of periods){
+          const values=d.hourly.time.map((t,i)=>t>=start&&t<end?d.hourly.temperature_2m[i]:undefined).filter(v=>v!==undefined);
+          const expected=(Date.parse(end+'Z')-Date.parse(start+'Z'))/3600000;
+          const min=values.length===expected&&values.every(Number.isFinite)?Math.min(...values):NaN;
+          const v=!Number.isFinite(min)?'不明':min<=-7?'十分注意':min<=-4?'注意':min<=-2?'念のため注意':'心配なし';
+          $(k).textContent=v;
+          $(k).style.color=v==='不明'?'#777':v==='念のため注意'?'#1976d2':fzCol(v);
+        }
       }
     }else if($('fc')){$('fc').style.display='none'}
 
