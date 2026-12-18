@@ -1,0 +1,1 @@
+{"name": "天気予報", "short_name": "天気予報", "start_url": "./", "scope": "./", "display": "standalone", "icons": [{"src": "./icon-180.png", "sizes": "180x180", "type": "image/png"}]}
