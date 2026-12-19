@@ -19,7 +19,7 @@ h2{font-size:15px;margin:0 0 12px}#title{font-size:19px}.cur{text-align:center}.
 <nav><button class="tab on" id="t-kita" onclick="go('kita')">北区</button><button class="tab" id="t-chuo" onclick="go('chuo')">中央区</button><button class="tab" id="t-ishikari" onclick="go('ishikari')">石狩市</button><button class="tab" id="t-gps" onclick="gps()">現在地</button></nav>
 <div role="status" id="status">予報を取得中…</div>
 <div id="warnBox" style="display:none"></div>
-<section class="card"><h2 id="title">札幌市北区</h2><div class="cur"><div><div id="ic" style="min-height:110px"></div><div id="ds">読込中</div><div id="sn24">降雪予想 —</div></div><div><div id="tp">—°C</div><div id="pr"></div><div id="wd"></div><div id="wl"></div></div></div></section>
+<section class="card"><h2 id="title">札幌市北区</h2><div class="cur"><div><div id="ic" style="min-height:160px"></div><div id="ds">読込中</div><div id="sn24">降雪予想 —</div></div><div><div id="tp">—°C</div><div id="pr"></div><div id="wd"></div><div id="wl"></div></div></div></section>
 <section class="card" id="fc" style="display:none"><h2 id="ftitle"></h2><div id="fu"></div><div class="freeze"><div><span id="nl"></span><b id="fn"></b></div><div><span id="dlab"></span><b id="fd"></b></div></div></section>
 <section class="card"><h2>降水レーダー</h2>
 <div class="map"><canvas width="600" height="320" id="cv"></canvas><span class="pin">📍</span></div>
@@ -344,7 +344,7 @@ function draw(r,kz){
     heading.append(el('small','display:block;line-height:1.6;font-weight:normal;margin-top:5px',week?
       '気象庁 '+week.issued.slice(5,16).replace('T',' ')+' 週間発表｜気温は札幌代表値。天気・降水確率は石狩・空知・後志地方（短期は石狩地方）。A〜Cは降水の有無の信頼度。最大＝6時間予報の最大値。雨雪量は地点別のOpen-Meteo自動選択。':
       '地点別 Open-Meteo｜気象庁の週間値は未使用。降水確率は日最大。'+(d.msmHours===24?'':'朝→昼→夜の順で表示。')));
-        $('ic').innerHTML='';$('ic').appendChild(makeComboIcon(ci,null,110));$('ds').textContent=ci.t;$('sn24').textContent='❄️ '+win.from+'から24時間の推定降雪量 '+win.day;
+        $('ic').innerHTML='';$('ic').appendChild(makeComboIcon(ci,null,160));$('ds').textContent=ci.t;$('sn24').textContent='❄️ '+win.from+'から24時間の推定降雪量 '+win.day;
     const val=(n,u)=>Number.isFinite(n)?n+u:'不明';
     $('tp').textContent=val(obs?.temp??c.temperature_2m,'°C');
     $('pr').textContent=obs?'アメダス '+obs.place+' '+obs.time.slice(11,16)+' 観測':c.time.slice(5).replace('T',' ')+' 日本時間・推定値';
@@ -372,8 +372,8 @@ function draw(r,kz){
       const j=week?.days?.[dStr];
       const label=j?.text||sky5(j?.code);
       if(week){
-        const glyph=label.includes('雪')||label.includes('ふぶく')?73:label.includes('雨')?63:/曇|くもり/.test(label)?3:label.includes('晴')?1:null;
-        if(glyph!==null)c2.append(makeComboIcon(wInfo(glyph),null,28));
+        const g=[];(label.match(/晴|曇|くもり|雨|雪|ふぶく/g)||[]).forEach(w=>{const n=w==='晴'?1:(w==='曇'||w==='くもり')?3:w==='雨'?63:73;if(g[g.length-1]!==n)g.push(n)});
+        if(g.length)c2.append(makeComboIcon(wInfo(g[0]),g.length>1?wInfo(g[1]):null,40));
         if(j?.rank)c2.append(el('b','margin-left:5px;border-radius:12px;background:#e4edf8;padding:2px 6px;color:#234e7e',j.rank));
         c2.append(el('div','',label||'未発表'));
       }else c2.append(makeComboIcon(wInfo(d.daily.weather_code[i]),null,28),el('div','',periods?periods.map(p=>p.t).join('→'):wInfo(d.daily.weather_code[i]).t));
