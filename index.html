@@ -19,7 +19,7 @@ h2{font-size:15px;margin:0 0 12px}#title{font-size:19px}.cur{text-align:center}.
 <nav><button class="tab on" id="t-kita" onclick="go('kita')">北区</button><button class="tab" id="t-chuo" onclick="go('chuo')">中央区</button><button class="tab" id="t-ishikari" onclick="go('ishikari')">石狩市</button><button class="tab" id="t-gps" onclick="gps()">現在地</button></nav>
 <div role="status" id="status">予報を取得中…</div>
 <div id="warnBox" style="display:none"></div>
-<section class="card"><h2 id="title">札幌市北区</h2><div class="cur"><div><div id="ic"></div><div id="ds">読込中</div><div id="sn24">降雪予想 —</div></div><div><div id="tp">—°C</div><div id="pr"></div><div id="wd"></div><div id="wl"></div></div></div></section>
+<section class="card"><h2 id="title">札幌市北区</h2><div class="cur"><div><div id="ic" style="min-height:110px"></div><div id="ds">読込中</div><div id="sn24">降雪予想 —</div></div><div><div id="tp">—°C</div><div id="pr"></div><div id="wd"></div><div id="wl"></div></div></div></section>
 <section class="card" id="fc" style="display:none"><h2 id="ftitle"></h2><div id="fu"></div><div class="freeze"><div><span id="nl"></span><b id="fn"></b></div><div><span id="dlab"></span><b id="fd"></b></div></div></section>
 <section class="card"><h2>降水レーダー</h2>
 <div class="map"><canvas width="600" height="320" id="cv"></canvas><span class="pin">📍</span></div>
@@ -34,7 +34,7 @@ h2{font-size:15px;margin:0 0 12px}#title{font-size:19px}.cur{text-align:center}.
 const WEATHER_URL = 'https://script.google.com/macros/s/AKfycbx_cgeyOdwJTUIefF04ceS-qKQ8Ij84JfxKTyh1a38DY7Dki0mLRHpXiPi2m8N9zYJU/exec';
 
 let mode='kita',fms=[],tmr=null,bLat=43.0965,bLon=141.3408,mLat=43.0965,mLon=141.3408,zm=12,drag=false,lx=0,ly=0;
-let iconMap={},lastWeatherResp=null,iconsLoaded=false;
+let iconMap={},lastWeatherResp=null,iconsLoaded=false,iconsReady=Promise.resolve();
 const $=id=>document.getElementById(id);
 const el=(t,s,txt)=>{const e=document.createElement(t);if(s)e.style.cssText=s;if(txt!=null)e.textContent=txt;return e};
 
@@ -195,7 +195,7 @@ window.onload=()=>{
   cv.onmousedown=e=>st(e.clientX,e.clientY);window.onmousemove=e=>mv(e.clientX,e.clientY);window.onmouseup=()=>drag=false;
   cv.ontouchstart=e=>{if(e.touches.length===1)st(e.touches[0].clientX,e.touches[0].clientY)};
   cv.ontouchmove=e=>{if(e.touches.length===1){e.preventDefault();mv(e.touches[0].clientX,e.touches[0].clientY)}};cv.ontouchend=()=>drag=false;
-  loadDriveIcons();
+  iconsReady=loadDriveIcons();
   go('kita');
 };
 function zoom(d){zm=Math.max(10,Math.min(16,zm+d));setStep($('sl').value)}
@@ -215,6 +215,8 @@ async function request(t,y,x){
   const r=await getData(t,y,x);
   if(id!==serial)return;
   snowWindow(r.weather);
+  await Promise.race([iconsReady,new Promise(ok=>setTimeout(ok,8000))]);
+  if(id!==serial)return;
   shown=t;pin=t==='pin'?r.location:null;
   if(pin){mLat=pin.lat;mLon=pin.lon}
   $('status').textContent=r.partial?'予報のみ表示中。警報・レーダー・水道凍結指数の通信に失敗しました。':'';
@@ -342,7 +344,7 @@ function draw(r,kz){
     heading.append(el('small','display:block;line-height:1.6;font-weight:normal;margin-top:5px',week?
       '気象庁 '+week.issued.slice(5,16).replace('T',' ')+' 週間発表｜気温は札幌代表値。天気・降水確率は石狩・空知・後志地方（短期は石狩地方）。A〜Cは降水の有無の信頼度。最大＝6時間予報の最大値。雨雪量は地点別のOpen-Meteo自動選択。':
       '地点別 Open-Meteo｜気象庁の週間値は未使用。降水確率は日最大。'+(d.msmHours===24?'':'朝→昼→夜の順で表示。')));
-        $('ic').innerHTML='';$('ic').appendChild(makeComboIcon(ci,null,68));$('ds').textContent=ci.t;$('sn24').textContent='❄️ '+win.from+'から24時間の推定降雪量 '+win.day;
+        $('ic').innerHTML='';$('ic').appendChild(makeComboIcon(ci,null,110));$('ds').textContent=ci.t;$('sn24').textContent='❄️ '+win.from+'から24時間の推定降雪量 '+win.day;
     const val=(n,u)=>Number.isFinite(n)?n+u:'不明';
     $('tp').textContent=val(obs?.temp??c.temperature_2m,'°C');
     $('pr').textContent=obs?'アメダス '+obs.place+' '+obs.time.slice(11,16)+' 観測':c.time.slice(5).replace('T',' ')+' 日本時間・推定値';
