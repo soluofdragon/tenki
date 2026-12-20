@@ -140,9 +140,11 @@ async function readJSON(url,ms){
  }finally{clearTimeout(timer)}
 }
 async function loadDriveIcons(){
+ const files={clear:'sun_hero.png',sunny_staff:'sun_staff_king.png',clouds:'cloud_mage.png',rain:'rain_umbrella_warrior.png',rain_mage:'rain_mage.png',thunder:'thunder_cloud.png',lightning:'lightning_spirit.png',snow:'ice_king.png',rainbow:'rainbow_king.png'};
  try{
-  const {icons}=await readJSON(WEATHER_URL+'?api=icons',25000);
-  iconMap=icons||{};iconsLoaded=Object.keys(iconMap).length>0;
+  const map={};
+  await Promise.all(Object.keys(files).map(k=>new Promise(ok=>{const im=new Image();im.onload=()=>{map[k]=files[k];ok()};im.onerror=()=>ok();im.src=files[k]})));
+  iconMap=map;iconsLoaded=Object.keys(iconMap).length>0;
   if(iconsLoaded&&lastWeatherResp){document.querySelectorAll('img[data-weather]').forEach(i=>{const img=makeCustomIconEl(wInfo(Number(i.dataset.weather)),i.width);if(img)i.replaceWith(img)})}
  }catch(e){console.warn('標準アイコンを使用',e)}
 }
