@@ -27,7 +27,7 @@ h2{font-size:15px;margin:0 0 12px}#title{font-size:19px}.cur{text-align:center}.
 <div class="tools"><button onclick="fetchPin()">ピンの天気</button><button onclick="resetPin()">元の場所へ</button><button class="zoom" onclick="zoom(1)">＋</button><button class="zoom" onclick="zoom(-1)">−</button></div>
 <div class="tools"><b id="tl"></b><button id="pb" onclick="tPlay()">▶ 再生</button></div>
 <input id="sl" type="range" min="0" max="0" value="0" oninput="setStep(this.value)" aria-label="レーダー時刻">
-<small>弱い　<span style="background:linear-gradient(90deg,#a0d2ff,#218cff,#0041ff,#faf500,#ff2800,#b40068);display:inline-block;width:55%;height:8px"></span>　強い</small></section>
+<small>弱い <span style="background:linear-gradient(90deg,#a0d2ff,#218cff,#0041ff,#faf500,#ff2800,#b40068);display:inline-block;width:55%;height:8px"></span> 強い</small></section>
 <section class="card"><h2>24時間予報</h2><div id="hl"></div></section><section class="card"><h2>週間予報</h2><div id="dl"></div></section>
 <footer><a href="https://www.jma.go.jp/bosai/forecast/">気象庁予報</a> ・ <a href="https://open-meteo.com/">Open-Meteo</a> ・ <a href="https://www.jma.go.jp/bosai/warning/">気象庁の防災情報</a><br>凍結指数 <a href="https://www.sapporotenki.jp/cgi-bin/freeze.cgi">さっぽろお天気ネット</a><br>現在地・ピンの座標は予報取得先と地域判定用のGoogleマップに送ります。</footer></main>
 <script>
@@ -38,22 +38,40 @@ let iconMap={},lastWeatherResp=null,iconsLoaded=false,iconsReady=Promise.resolve
 const $=id=>document.getElementById(id);
 const el=(t,s,txt)=>{const e=document.createElement(t);if(s)e.style.cssText=s;if(txt!=null)e.textContent=txt;return e};
 
+function isNightIso(iso){
+ if(!iso||iso.length<13)return false;
+ const h=Number(iso.slice(11,13));
+ return Number.isFinite(h)&&(h>=18||h<6);
+}
 
-function mapWeatherToIconKey(w){
-  if(!w)return 'clear';
+function mapWeatherToIconKey(w,isNight=false,snowCm=null){
+  if(!w)return isNight&&iconMap.clear_night?'clear_night':'clear';
   const c=w.code;
-  if(c==='sun')return iconMap.clear?'clear':(iconMap.sunny_staff?'sunny_staff':'clear');
-  if(c==='mostly_sun')return iconMap.rainbow?'rainbow':(iconMap.clear?'clear':'sunny_staff');
+  if(c==='sun'||c==='mostly_sun'){
+    if(isNight)return iconMap.clear_night?'clear_night':'clear';
+    if(c==='sun')return iconMap.clear?'clear':(iconMap.sunny_staff?'sunny_staff':'clear');
+    return iconMap.clear||(iconMap.sunny_staff?'sunny_staff':'clear');
+  }
+  if(String(c).indexOf('s')===0||w.lv){
+    let lv=Number(w.lv)||1;
+    if(Number.isFinite(snowCm)){
+      if(snowCm>=2.0)lv=3;
+      else if(snowCm>=0.5)lv=2;
+      else if(snowCm>0)lv=1;
+    }
+    if(lv>=3)return iconMap.snow_heavy?'snow_heavy':(iconMap.snow?'snow':'snow_med');
+    if(lv===2)return iconMap.snow_med?'snow_med':(iconMap.snow?'snow':'snow_light');
+    return iconMap.snow_light?'snow_light':(iconMap.snow?'snow':'snow_med');
+  }
   if(c==='rain'||c==='heavy_rain')return iconMap.rain?'rain':(iconMap.rain_mage?'rain_mage':'clouds');
   if(c==='drizzle'||c==='sleet')return iconMap.rain_mage?'rain_mage':(iconMap.rain?'rain':'clouds');
   if(c==='storm')return iconMap.thunder?'thunder':(iconMap.lightning?'lightning':'clouds');
   if(c==='cloud'||c==='partly'||c==='fog')return 'clouds';
-  if(String(c).indexOf('s')===0||w.lv)return 'snow';
-  return 'clear';
+  return isNight&&iconMap.clear_night?'clear_night':'clear';
 }
 
-function makeCustomIconEl(w,sz){
-  const key=mapWeatherToIconKey(w);
+function makeCustomIconEl(w,sz,isNight=false,snowCm=null){
+  const key=mapWeatherToIconKey(w,isNight,snowCm);
   const src=iconMap[key];
   if(!src)return null;
   const img=el('img','width:'+sz+'px;height:'+sz+'px;object-fit:contain;vertical-align:middle;border-radius:6px');
@@ -62,17 +80,17 @@ function makeCustomIconEl(w,sz){
   return img;
 }
 
-function makeComboIcon(am,pm,sz){
+function makeComboIcon(am,pm,sz,isNight=false,snowCm=null){
   const s=sz||34;
   if(am.code==='unknown'||pm?.code==='unknown')return el('span','','—');
   if(iconsLoaded&&Object.keys(iconMap).length){
     if(!pm||am.code===pm.code){
-      const custom=makeCustomIconEl(am,s);
+      const custom=makeCustomIconEl(am,s,isNight,snowCm);
       if(custom)return custom;
     }else{
       const wrap=el('span','display:inline-flex;align-items:center;gap:2px;vertical-align:middle');
-      const a=makeCustomIconEl(am,Math.round(s*0.72));
-      const b=makeCustomIconEl(pm,Math.round(s*0.72));
+      const a=makeCustomIconEl(am,Math.round(s*0.72),isNight,snowCm);
+      const b=makeCustomIconEl(pm,Math.round(s*0.72),false,snowCm);
       if(a&&b){wrap.append(a,b);return wrap;}
     }
   }
@@ -83,7 +101,11 @@ function makeComboIcon(am,pm,sz){
     ctx.strokeStyle='#ccc';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(s*0.18,s*0.82);ctx.lineTo(s*0.82,s*0.18);ctx.stroke();
     drawArt(ctx,am,0,0,s*0.56);drawArt(ctx,pm,s*0.44,s*0.44,s*0.56);
   }
-  const img=el('img','vertical-align:middle');img.src=cv.toDataURL();img.width=s;img.height=s;img.alt=am.t;img.dataset.weather=am.numeric;return img;
+  const img=el('img','vertical-align:middle');img.src=cv.toDataURL();img.width=s;img.height=s;img.alt=am.t;
+  img.dataset.weather=am.numeric;
+  img.dataset.night=isNight?'1':'0';
+  img.dataset.snow=Number.isFinite(snowCm)?String(snowCm):'';
+  return img;
 }
 
 function drawArt(ctx,w,ox,oy,sz){
@@ -140,19 +162,44 @@ async function readJSON(url,ms){
  }finally{clearTimeout(timer)}
 }
 async function loadDriveIcons(){
- const files={clear:'sun_hero.png',sunny_staff:'sun_staff_king.png',clouds:'cloud_mage.png',rain:'rain_umbrella_warrior.png',rain_mage:'rain_mage.png',thunder:'thunder_cloud.png',lightning:'lightning_spirit.png',snow:'ice_king.png',rainbow:'rainbow_king.png'};
+ const files={
+  clear:'sun_hero.png',
+  clear_night:'king_clear_night.png',
+  sunny_staff:'sun_staff_king.png',
+  clouds:'cloud_mage.png',
+  rain:'rain_umbrella_warrior.png',
+  rain_mage:'rain_mage.png',
+  thunder:'thunder_cloud.png',
+  lightning:'lightning_spirit.png',
+  snow:'ice_king.png',
+  snow_light:'ice_king_light_snow.png',
+  snow_med:'ice_king_snow.png',
+  snow_heavy:'ice_king_blizzard.png',
+  rainbow:'rainbow_king.png'
+ };
  try{
   const map={};
-  await Promise.all(Object.keys(files).map(k=>new Promise(ok=>{const im=new Image();im.onload=()=>{map[k]=files[k];ok()};im.onerror=()=>ok();im.src=files[k]})));
+  await Promise.all(Object.keys(files).map(k=>new Promise(ok=>{
+   const im=new Image();
+   im.onload=()=>{map[k]='./'+files[k];ok()};
+   im.onerror=()=>ok();
+   im.src='./'+files[k];
+  })));
   iconMap=map;iconsLoaded=Object.keys(iconMap).length>0;
-  if(iconsLoaded&&lastWeatherResp){document.querySelectorAll('img[data-weather]').forEach(i=>{const img=makeCustomIconEl(wInfo(Number(i.dataset.weather)),i.width);if(img)i.replaceWith(img)})}
+  if(iconsLoaded&&lastWeatherResp){
+   document.querySelectorAll('img[data-weather]').forEach(i=>{
+    const isNight=i.dataset.night==='1';
+    const sn=i.dataset.snow!==''&&Number.isFinite(Number(i.dataset.snow))?Number(i.dataset.snow):null;
+    const img=makeCustomIconEl(wInfo(Number(i.dataset.weather)),i.width,isNight,sn);
+    if(img)i.replaceWith(img);
+   });
+  }
  }catch(e){console.warn('標準アイコンを使用',e)}
 }
 const places={kita:['札幌市北区',43.0965,141.3408],chuo:['札幌市中央区',43.0568,141.3465],ishikari:['石狩市',43.1444,141.2831]};
 function msmUrl6_(lat,lon){
  return 'https://api.open-meteo.com/v1/forecast?latitude='+Number(lat)+'&longitude='+Number(lon)+'&models=jma_msm&hourly=temperature_2m,weather_code,snowfall,wind_speed_10m&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=2';
 }
-// Replace only the next 24 hourly slots. Keep the daily series separate.
 function applyMsm6_(base,msm){
  const h=base.hourly, m=msm?.hourly;
  base.msmHours=0;
@@ -346,7 +393,8 @@ function draw(r,kz){
     heading.append(el('small','display:block;line-height:1.6;font-weight:normal;margin-top:5px',week?
       '気象庁 '+week.issued.slice(5,16).replace('T',' ')+' 週間発表｜気温は札幌代表値。天気・降水確率は石狩・空知・後志地方（短期は石狩地方）。A〜Cは降水の有無の信頼度。最大＝6時間予報の最大値。雨雪量は地点別のOpen-Meteo自動選択。':
       '地点別 Open-Meteo｜気象庁の週間値は未使用。降水確率は日最大。'+(d.msmHours===24?'':'朝→昼→夜の順で表示。')));
-        $('ic').innerHTML='';$('ic').appendChild(makeComboIcon(ci,null,160));$('ds').textContent=ci.t;$('sn24').textContent='❄️ '+win.from+'から24時間の推定降雪量 '+win.day;
+    const curNight=isNightIso(c.time);
+    $('ic').innerHTML='';$('ic').appendChild(makeComboIcon(ci,null,160,curNight,c.snowfall));$('ds').textContent=ci.t;$('sn24').textContent='❄️ '+win.from+'から24時間の推定降雪量 '+win.day;
     const val=(n,u)=>Number.isFinite(n)?n+u:'不明';
     $('tp').textContent=val(obs?.temp??c.temperature_2m,'°C');
     $('pr').textContent=obs?'アメダス '+obs.place+' '+obs.time.slice(11,16)+' 観測':c.time.slice(5).replace('T',' ')+' 日本時間・推定値';
@@ -356,8 +404,8 @@ function draw(r,kz){
 
     $('hl').innerHTML='';
     for(let i=nh;i<nh+24;i++){
-      const sn=d.hourly.snowfall[i],wd=d.hourly.wind_speed_10m[i],div=el('div','display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px');div.className='it';
-      div.append(el('span','',d.hourly.time[i].split('T')[1]),makeComboIcon(wInfo(d.hourly.weather_code[i],wd,sn),null,30),el('b','',val(Math.round(d.hourly.temperature_2m[i]??NaN),'°')),el('span','color:#1976d2','💧'+val(d.hourly.precipitation_probability[i],'%')),el('span','color:'+(sn>0?'#00838f':'#777'),sn==null?'降雪不明':sn>0?'❄️'+sn+'cm':'風'+val(Math.round(wd??NaN),'m/s')));
+      const sn=d.hourly.snowfall[i],wd=d.hourly.wind_speed_10m[i],hNight=isNightIso(d.hourly.time[i]),div=el('div','display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px');div.className='it';
+      div.append(el('span','',d.hourly.time[i].split('T')[1]),makeComboIcon(wInfo(d.hourly.weather_code[i],wd,sn),null,30,hNight,sn),el('b','',val(Math.round(d.hourly.temperature_2m[i]??NaN),'°')),el('span','color:#1976d2','💧'+val(d.hourly.precipitation_probability[i],'%')),el('span','color:'+(sn>0?'#00838f':'#777'),sn==null?'降雪不明':sn>0?'❄️'+sn+'cm':'風'+val(Math.round(wd??NaN),'m/s')));
       $('hl').appendChild(div);
     }
 
