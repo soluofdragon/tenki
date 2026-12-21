@@ -383,11 +383,19 @@ function draw(r,kz){
     const l=r.location,d=r.weather,c=d.current;if(!kz){bLat=mLat=l.lat;bLon=mLon=l.lon;zm=12}
     const wb=$('warnBox'),ws=r.warnings||[];
     if(wb){
-      if(ws.length){
+            const wa=r.warnArea;
+      wb.style.display='block';
+      if(r.warnFailed){
+        wb.style.background='#43576c';wb.style.color='white';wb.textContent='警報・注意報を取得できませんでした。';
+      }else if(wa===''){
+        wb.style.background='#43576c';wb.style.color='white';wb.textContent='この場所の警報・注意報は表示対象外です（札幌市・石狩市のみ）。';
+      }else if(ws.length){
         const hasW=ws.some(x=>x.isWarn);
-        wb.style.display='block';wb.style.background=hasW?'#c62828':'#ef6c00';wb.style.color='#fff';
-        wb.textContent='気象庁（札幌市・石狩市） '+ws.map(x=>x.name+'('+x.areas+')').join(' ／ ');
-      }else{wb.style.display='block';wb.style.background='#43576c';wb.style.color='white';wb.textContent='札幌市・石狩市の警報等は未掲載（取得失敗を含む）'}
+        wb.style.background=hasW?'#c62828':'#ef6c00';wb.style.color='#fff';
+        wb.textContent='気象庁（'+(wa||'札幌市・石狩市')+'） '+ws.map(x=>x.name+'('+x.areas+')').join(' ／ ');
+      }else{
+        wb.style.background='#43576c';wb.style.color='white';wb.textContent=(wa||'札幌市・石狩市')+'に発表中の警報・注意報はありません。';
+      }
       const link=el('a','color:white;display:block','気象庁で警報・注意報を確認');
       link.href='https://www.jma.go.jp/bosai/warning/';link.target='_blank';link.rel='noopener';wb.append(link);
     }
