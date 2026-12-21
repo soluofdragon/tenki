@@ -56,14 +56,13 @@ function isNightIso(iso,lat=bLat,lon=bLon){
  const noon=12+(135-lon)/15-eot/60;
  return t<noon-half||t>noon+half;
 }
-
 function mapWeatherToIconKey(w,isNight=false,snowCm=null){
   if(!w)return isNight&&iconMap.clear_night?'clear_night':'clear';
   const c=w.code;
   if(c==='sun'||c==='mostly_sun'){
     if(isNight)return iconMap.clear_night?'clear_night':'clear';
     if(c==='sun')return iconMap.clear?'clear':(iconMap.sunny_staff?'sunny_staff':'clear');
-     return iconMap.clear?'clear':(iconMap.sunny_staff?'sunny_staff':'clear');
+    return iconMap.clear?'clear':(iconMap.sunny_staff?'sunny_staff':'clear');
   }
   if(String(c).indexOf('s')===0||w.lv){
     let lv=Number(w.lv)||1;
@@ -73,7 +72,6 @@ function mapWeatherToIconKey(w,isNight=false,snowCm=null){
       else if(snowCm>0)lv=1;
     }
     if(Number.isFinite(w.wind)&&w.wind>=10)lv=3;
-    }
     if(lv>=3)return iconMap.snow_heavy?'snow_heavy':(iconMap.snow?'snow':'snow_med');
     if(lv===2)return iconMap.snow_med?'snow_med':(iconMap.snow?'snow':'snow_light');
     return iconMap.snow_light?'snow_light':(iconMap.snow?'snow':'snow_med');
@@ -84,7 +82,6 @@ function mapWeatherToIconKey(w,isNight=false,snowCm=null){
   if(c==='cloud'||c==='partly'||c==='fog')return 'clouds';
   return isNight&&iconMap.clear_night?'clear_night':'clear';
 }
-
 function makeCustomIconEl(w,sz,isNight=false,snowCm=null){
   const key=mapWeatherToIconKey(w,isNight,snowCm);
   const src=iconMap[key];
