@@ -31,7 +31,7 @@ h2{font-size:15px;margin:0 0 12px}#title{font-size:19px}.cur{text-align:center}.
 <section class="card"><h2>24時間予報</h2><div id="hl"></div></section><section class="card"><h2>週間予報</h2><div id="dl"></div></section>
 <footer><a href="https://www.jma.go.jp/bosai/forecast/">気象庁予報</a> ・ <a href="https://open-meteo.com/">Open-Meteo</a> ・ <a href="https://www.jma.go.jp/bosai/warning/">気象庁の防災情報</a><br>凍結指数 <a href="https://www.sapporotenki.jp/cgi-bin/freeze.cgi">さっぽろお天気ネット</a><br>現在地・ピンの座標は予報取得先と地域判定用のGoogleマップに送ります。</footer></main>
 <script>
-const WEATHER_URL = 'https://script.google.com/macros/s/AKfycbx_cgeyOdwJTUIefF04ceS-qKQ8Ij84JfxKTyh1a38DY7Dki0mLRHpXiPi2m8N9zYJU/exec';
+const WEATHER_URL = 'https://script.google.com/macros/s/AKfycbzLUMTlYPKNfFOvci9nM1i1iKHUUsCoDAfn-HRkpQBUP9M77tjsM2fAcxcgxeBelHGHyg/exec';
 
 let mode='kita',fms=[],tmr=null,bLat=43.0965,bLon=141.3408,mLat=43.0965,mLon=141.3408,zm=12,drag=false,lx=0,ly=0;
 let iconMap={},lastWeatherResp=null,iconsLoaded=false,iconsReady=Promise.resolve();
