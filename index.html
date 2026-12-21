@@ -50,7 +50,7 @@ function mapWeatherToIconKey(w,isNight=false,snowCm=null){
   if(c==='sun'||c==='mostly_sun'){
     if(isNight)return iconMap.clear_night?'clear_night':'clear';
     if(c==='sun')return iconMap.clear?'clear':(iconMap.sunny_staff?'sunny_staff':'clear');
-    return iconMap.clear||(iconMap.sunny_staff?'sunny_staff':'clear');
+     return iconMap.clear?'clear':(iconMap.sunny_staff?'sunny_staff':'clear');
   }
   if(String(c).indexOf('s')===0||w.lv){
     let lv=Number(w.lv)||1;
