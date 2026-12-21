@@ -72,6 +72,8 @@ function mapWeatherToIconKey(w,isNight=false,snowCm=null){
       else if(snowCm>=0.5)lv=2;
       else if(snowCm>0)lv=1;
     }
+    if(Number.isFinite(w.wind)&&w.wind>=10)lv=3;
+    }
     if(lv>=3)return iconMap.snow_heavy?'snow_heavy':(iconMap.snow?'snow':'snow_med');
     if(lv===2)return iconMap.snow_med?'snow_med':(iconMap.snow?'snow':'snow_light');
     return iconMap.snow_light?'snow_light':(iconMap.snow?'snow':'snow_med');
