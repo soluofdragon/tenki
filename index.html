@@ -444,7 +444,7 @@ function draw(r,kz){
     $('hl').innerHTML='';
     for(let i=nh;i<nh+24;i++){
       const sn=d.hourly.snowfall[i],wd=d.hourly.wind_speed_10m[i],hNight=isNightIso(d.hourly.time[i]),div=el('div','display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px');div.className='it';
-      div.append(el('span','',d.hourly.time[i].split('T')[1]),makeComboIcon(wInfo(d.hourly.weather_code[i],wd,sn),null,30,hNight,sn),el('b','',val(Math.round(d.hourly.temperature_2m[i]??NaN),'°')),el('span','color:#1976d2','💧'+val(d.hourly.precipitation_probability[i],'%')),el('span','color:'+(sn>0?'#00838f':'#777'),sn==null?'降雪不明':sn>0?'❄️'+sn+'cm':'風'+val(Math.round(wd??NaN),'m/s')));
+      div.append(el('span','',d.hourly.time[i].split('T')[1]),makeComboIcon(Object.assign(wInfo(d.hourly.weather_code[i],wd,sn),{wind:wd}),null,30,hNight,sn),el('b','',val(Math.round(d.hourly.temperature_2m[i]??NaN),'°')),el('span','color:#1976d2','💧'+val(d.hourly.precipitation_probability[i],'%')),el('span','color:'+(sn>0?'#00838f':'#777'),sn==null?'降雪不明':sn>0?'❄️'+sn+'cm':'風'+val(Math.round(wd??NaN),'m/s')));
       $('hl').appendChild(div);
     }
 
