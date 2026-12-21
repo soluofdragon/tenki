@@ -432,6 +432,7 @@ function draw(r,kz){
       '気象庁 '+week.issued.slice(5,16).replace('T',' ')+' 週間発表｜気温は札幌代表値。天気・降水確率は石狩・空知・後志地方（短期は石狩地方）。A〜Cは降水の有無の信頼度。最大＝6時間予報の最大値。雨雪量は地点別のOpen-Meteo自動選択。':
       '地点別 Open-Meteo｜気象庁の週間値は未使用。降水確率は日最大。'+(d.msmHours===24?'':'朝→昼→夜の順で表示。')));
     const curNight=isNightIso(c.time);
+    ci.wind=c.wind_speed_10m;
     $('ic').innerHTML='';$('ic').appendChild(makeComboIcon(ci,null,160,curNight,c.snowfall));$('ds').textContent=ci.t;$('sn24').textContent='❄️ '+win.from+'から24時間の推定降雪量 '+win.day;
     const val=(n,u)=>Number.isFinite(n)?n+u:'不明';
     $('tp').textContent=val(obs?.temp??c.temperature_2m,'°C');
