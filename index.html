@@ -38,10 +38,23 @@ let iconMap={},lastWeatherResp=null,iconsLoaded=false,iconsReady=Promise.resolve
 const $=id=>document.getElementById(id);
 const el=(t,s,txt)=>{const e=document.createElement(t);if(s)e.style.cssText=s;if(txt!=null)e.textContent=txt;return e};
 
-function isNightIso(iso){
+function isNightIso(iso,lat=bLat,lon=bLon){
  if(!iso||iso.length<13)return false;
- const h=Number(iso.slice(11,13));
- return Number.isFinite(h)&&(h>=18||h<6);
+ const y=+iso.slice(0,4),mo=+iso.slice(5,7),dd=+iso.slice(8,10);
+ const hh=+iso.slice(11,13),mi=iso.length>=16?+iso.slice(14,16):0;
+ const fallback=hh>=18||hh<6;
+ if(![y,mo,dd,hh,mi,lat,lon].every(Number.isFinite))return fallback;
+ const t=hh+(mi===0?0.5:mi/60);
+ const n=Math.floor((Date.UTC(y,mo-1,dd)-Date.UTC(y,0,0))/864e5);
+ const rad=Math.PI/180,g=2*Math.PI/365*(n-1);
+ const decl=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+ const eot=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+ const cosH=(Math.sin(-0.833*rad)-Math.sin(lat*rad)*Math.sin(decl))/(Math.cos(lat*rad)*Math.cos(decl));
+ if(cosH>=1)return true;
+ if(cosH<=-1)return false;
+ const half=Math.acos(cosH)/rad/15;
+ const noon=12+(135-lon)/15-eot/60;
+ return t<noon-half||t>noon+half;
 }
 
 function mapWeatherToIconKey(w,isNight=false,snowCm=null){
