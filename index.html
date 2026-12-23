@@ -468,7 +468,7 @@ function draw(r,kz){
       if(week){
         const g=[];(label.match(/晴|曇|くもり|雨|雪|ふぶく/g)||[]).forEach(w=>{const n=w==='晴'?1:(w==='曇'||w==='くもり')?3:w==='雨'?63:73;if(g[g.length-1]!==n)g.push(n)});
         if(g.length)c2.append(makeComboIcon(wInfo(g[0]),g.length>1?wInfo(g[1]):null,40));
-        if(j?.rank)c2.append(el('b','margin-left:5px;border-radius:12px;background:#e4edf8;padding:2px 6px;color:#234e7e',j.rank));
+                if(j?.rank)c2.append(el('b','margin-left:5px;border-radius:12px;background:#e4edf8;padding:2px 6px;color:#234e7e;font-size:11px;white-space:nowrap','信頼度'+j.rank));
         c2.append(el('div','',label||'未発表'));
       }else c2.append(makeComboIcon(wInfo(d.daily.weather_code[i]),null,28),el('div','',periods?periods.map(p=>p.t).join('→'):wInfo(d.daily.weather_code[i]).t));
       const degree=x=>Number.isFinite(x)?Math.round(x)+'°':'—';
