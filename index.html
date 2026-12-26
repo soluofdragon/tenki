@@ -74,12 +74,36 @@ h2{font-size:15px;margin:0 0 12px}#fu,small,footer,#status{font-size:12px}#warnB
  .snowGrid b{font-size:19px}
 }
 @media(max-width:300px){.cur{grid-template-columns:1fr}.snowGrid{grid-template-columns:1fr}.snowGrid>div+div{border:0}}
+nav.locations{display:grid;grid-template-columns:1fr 1fr 1.3fr 1.12fr;gap:5px}
+.locations .tab{min-width:0;min-height:44px;white-space:nowrap;padding:9px 3px;line-height:1.35;font-weight:600}
+.placePicker{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:11px;background:#fff;color:#124f91;font-size:14px}
+.placePicker.on{color:#fff;background:#105bb5}
+.placePicker::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}
+.placePicker:focus-within{outline:2px solid #113861;outline-offset:2px}
+.placePicker select{position:absolute;width:100%;height:100%;inset:0;opacity:0;cursor:pointer;font-size:16px;margin:0}
+@media(max-width:345px){nav.locations{gap:4px}.locations .tab{font-size:13px}.placePicker{gap:5px}}
+@media(max-width:279px){nav.locations{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body><main>
 <header><img src="./icon-180.png" alt=""><b>天気予報</b><button id="rb" onclick="mode==='gps'?gps():go(mode)">最新に更新</button></header>
-<nav><button class="tab on" id="t-kita" onclick="go('kita')">北区</button><button class="tab" id="t-chuo" onclick="go('chuo')">中央区</button><button class="tab" id="t-ishikari" onclick="go('ishikari')">石狩市</button><button class="tab" id="t-gps" onclick="gps()">現在地</button></nav>
+<nav class="locations" aria-label="天気を表示する地点">
+  <button class="tab on" id="t-kita" onclick="go('kita')">北区</button>
+  <button class="tab" id="t-ishikari" onclick="go('ishikari')">石狩</button>
+  <label class="tab placePicker" id="t-other">
+    <span id="otherLabel" aria-hidden="true">その他</span>
+    <select id="otherPlace" aria-label="その他の地域" onchange="if(this.value)go(this.value)">
+      <option value="" disabled selected>その他</option>
+      <option value="naha">沖縄（那覇市）</option>
+      <option value="gifu">岐阜（岐阜市）</option>
+      <option value="tokyo">東京（千代田区）</option>
+      <option value="nishitokyo">西東京（西東京市）</option>
+    </select>
+  </label>
+  <button class="tab" id="t-gps" onclick="gps()">現在地</button>
+</nav>
 <div role="status" id="status">予報を取得中…</div>
-<div id="build" style="font-size:12px;margin:4px 0;color:#486079">画面 7.2.4 ｜ 予報データ確認中</div>
-<div id="warnBox" style="display:none"></div>
+<div id="build" style="font-size:12px;margin:4px 0;color:#486079">画面 7.2.6 ｜ 予報データ確認中</div>
+<div id="warnBox" role="status" style="display:none"></div>
+<div id="warnNote" role="status" style="display:none;font-size:13px;color:#486079"></div>
 <section class="card" id="now" aria-labelledby="title">
   <div class="place"><h2 id="title">札幌市北区</h2><div id="pr"></div></div>
   <div class="cur">
@@ -114,7 +138,7 @@ h2{font-size:15px;margin:0 0 12px}#fu,small,footer,#status{font-size:12px}#warnB
 <input id="sl" type="range" min="0" max="0" value="0" oninput="setStep(this.value)" aria-label="レーダー時刻">
 <small>弱い <span style="background:linear-gradient(90deg,#a0d2ff,#218cff,#0041ff,#faf500,#ff2800,#b40068);display:inline-block;width:55%;height:8px"></span> 強い</small></section>
 <section class="card"><div class="forecastHead"><h2>1時間ごとの予報</h2><button type="button" aria-label="1時間ごとの予報の見方" aria-expanded="false" aria-controls="hlInfo" onclick="toggleForecastInfo(this)">見方</button><div id="hlInfo" class="forecastInfo" hidden></div></div><div id="hl"></div></section><section class="card"><div class="forecastHead"><h2>週間予報</h2><button type="button" aria-label="週間予報の見方" aria-expanded="false" aria-controls="dlInfo" onclick="toggleForecastInfo(this)">見方</button><div id="dlInfo" class="forecastInfo" hidden></div></div><div id="dl"></div></section>
-<footer><a href="https://www.jma.go.jp/bosai/forecast/">気象庁予報</a> ・ <a href="https://open-meteo.com/">Open-Meteo</a> ・ <a href="https://www.jma.go.jp/bosai/warning/">気象庁の防災情報</a><br>凍結指数 <a href="https://www.sapporotenki.jp/cgi-bin/freeze.cgi">さっぽろお天気ネット</a><br>現在地・ピンの座標は予報取得先と地域判定用のGoogleマップに送ります。</footer></main>
+<footer><a href="https://www.jma.go.jp/bosai/forecast/">気象庁予報</a> ・ <a href="https://open-meteo.com/">Open-Meteo</a> ・ <a href="https://www.jma.go.jp/bosai/warning/">気象庁の防災情報</a><br>凍結指数 <a href="https://www.sapporotenki.jp/cgi-bin/freeze.cgi">さっぽろお天気ネット</a><br>現在地・ピン・その他の指定地点の座標は予報取得先と地域判定用のGoogleマップに送ります。</footer></main>
 <script>
 const WEATHER_URL = 'https://script.google.com/macros/s/AKfycbzLUMTlYPKNfFOvci9nM1i1iKHUUsCoDAfn-HRkpQBUP9M77tjsM2fAcxcgxeBelHGHyg/exec';
 
@@ -294,7 +318,14 @@ function setIconPaths(){
 }
 setIconPaths();
 
-const places={kita:['札幌市北区',43.0965,141.3408],chuo:['札幌市中央区',43.0568,141.3465],ishikari:['石狩市',43.1444,141.2831]};
+// Additional fixed locations use the existing GAS coordinate endpoint, not browser GPS.
+const extraPlaces={
+ naha:['沖縄（那覇市）',26.2125,127.6792,'沖縄'],
+ gifu:['岐阜市',35.4233,136.7607,'岐阜'],
+ tokyo:['東京（千代田区）',35.6939,139.7536,'東京'],
+ nishitokyo:['西東京市',35.7256,139.5383,'西東京']
+};
+const places={kita:['札幌市北区',43.0965,141.3408],ishikari:['石狩市',43.1444,141.2831],...extraPlaces};
 function msmUrl6_(lat,lon){
  return 'https://api.open-meteo.com/v1/forecast?latitude='+Number(lat)+'&longitude='+Number(lon)+'&models=jma_msm&hourly=temperature_2m,weather_code,snowfall,wind_speed_10m&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=2';
 }
@@ -319,12 +350,20 @@ function applyMsm6_(base,msm){
 
 async function getData(t,lat,lon){
  const [name,y,x]=places[t]||[t==='gps'?'現在地':'指定地点',Number(lat),Number(lon)];
- const q=new URLSearchParams({api:'forecast',area:t,ui:'72'});
- if(!places[t]){q.set('lat',y);q.set('lon',x)}
+ const extra=Object.prototype.hasOwnProperty.call(extraPlaces,t);
+ const q=new URLSearchParams({api:'forecast',area:extra?'pin':t,ui:'72'});
+ if(extra||!places[t]){q.set('lat',y);q.set('lon',x)}
+ function namedResult(data){
+   if(!extra)return data;
+   return {...data,extraPlace:t,location:{name,lat:y,lon:x},jma:null,freeze:null,
+      warnArea:'',warnings:[],warnChecked:null,warnFailed:false};
+ }
  try{
   const r=await readJSON(WEATHER_URL+'?'+q,26000);
   if(!r?.weather?.current?.time||!r.weather.hourly||!r.weather.daily)throw Error('予報取得失敗');
-  return r;
+  if(extra&&(!Number.isFinite(r.location?.lat)||!Number.isFinite(r.location?.lon)||
+     Math.abs(r.location.lat-y)>0.001||Math.abs(r.location.lon-x)>0.001))throw Error('地点不一致');
+  return namedResult(r);
  }catch(e){
   const opts=new URLSearchParams({latitude:y,longitude:x,timezone:'Asia/Tokyo',forecast_days:7,wind_speed_unit:'ms',
    current:'temperature_2m,precipitation,snowfall,weather_code,wind_speed_10m,wind_gusts_10m',
@@ -333,7 +372,7 @@ async function getData(t,lat,lon){
   const [weather,msm]=await Promise.all([readJSON('https://api.open-meteo.com/v1/forecast?'+opts,12000),
    readJSON(msmUrl6_(y,x),9500).catch(()=>null)]);
   applyMsm6_(weather,msm);
-  return {weather,location:{name,lat:y,lon:x},partial:true};
+  return namedResult({weather,location:{name,lat:y,lon:x},partial:true});
  }
 }
 
@@ -345,13 +384,20 @@ document.addEventListener('DOMContentLoaded',()=>{
   go('kita');
 });
 function zoom(d){zm=Math.max(7,Math.min(16,zm+d));setStep($('sl').value)}
-function setTab(t){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));if($('t-'+t))$('t-'+t).classList.add('on')}
+function setTab(t){
+ const extra=Object.prototype.hasOwnProperty.call(extraPlaces,t);
+ $('otherPlace').value=extra?t:'';
+ $('otherLabel').textContent=extra?extraPlaces[t][3]:'その他';
+ document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+ const selected=$(extra?'t-other':'t-'+t);
+ if(selected)selected.classList.add('on');
+}
 // Keep only the latest successful fixed-location response in memory per tab.
 const recent=new Map();
 function showRevision(r){
  const el=$('build');
  const rev=r.build==='7.2'?'7.2':Number.isInteger(r.revision)?r.revision:'不明';
- el.textContent='画面 7.2.4 ｜ '+(r.partial?'GAS未接続・代替予報':'予報データ '+rev);
+ el.textContent='画面 7.2.6 ｜ '+(r.partial?'GAS未接続・代替予報':'予報データ '+rev);
  el.style.color=r.revision===7&&!r.partial?'#486079':'#9b4008';
  if(!r.partial&&r.revision!==7)el.textContent+='（旧形式・警報は気象庁で確認）';
 }
@@ -381,11 +427,14 @@ async function request(t,y,x){
   if(places[t]&&!r.partial)recent.set(t,{when:Date.now(),r});
   shown=t;pin=t==='pin'?r.location:null;
   if(pin){mLat=pin.lat;mLon=pin.lon}
-  $('status').textContent=r.partial?'予報のみ表示中。警報・レーダー・水道凍結指数の通信に失敗しました。':'';
+  $('status').textContent=r.partial?(r.extraPlace?'代替予報を表示中。レーダーを取得できません。':'予報のみ表示中。警報・レーダー・水道凍結指数の通信に失敗しました。'):'';
   draw(r,!!pin);
  }catch(e){
   if(id!==serial)return;
-  mode=shown;setTab(shown);if(lastWeatherResp?.preview)draw({...lastWeatherResp,preview:false,warnChecked:null},!!pin);if(!lastWeatherResp)$('build').textContent='画面 7.2.4 ｜ 予報データ取得失敗';
+  mode=shown;setTab(shown);if(lastWeatherResp?.preview)draw({...lastWeatherResp,preview:false,warnChecked:null},!!pin);if(!lastWeatherResp)$('build').textContent='画面 7.2.6 ｜ 予報データ取得失敗';
+  if(t!=='gps'&&(!lastWeatherResp||$('warnBox').style.display==='none')){
+    renderWarning({partial:true},[],false);
+  }
   $('status').textContent=(t==='gps'?'位置情報の許可と通信を確認してください。':'予報を取得できません。')+(lastWeatherResp?' 前回の予報を表示中です。':' 再度更新してください。');
   $('rb').disabled=false;$('rb').textContent='再度更新';
  }
@@ -510,47 +559,60 @@ function hourlyDayLow(d,date){
  }
  return {value:min,hour};
 }
+function renderWarning(r,ws,valid){
+  const box=$('warnBox'),note=$('warnNote'),area=r.warnArea;
+  clearTimeout(draw.warnExpiry);
+  box.textContent='';box.style.display='none';
+  note.textContent='';note.style.display='none';
+  const link=el('a','display:block;color:inherit','気象庁で警報・注意報を確認');
+  link.href='https://www.jma.go.jp/bosai/warning/';
+  link.target='_blank';link.rel='noopener';
+  function info(text){
+    box.style.display='none';box.textContent='';
+    note.textContent=text;note.style.display='block';
+    if(!r.preview)note.append(link);
+  }
+  function error(text){
+    box.style.background='#43576c';box.style.color='#fff';
+    box.textContent=text;box.append(link);box.style.display='block';
+  }
+  if(r.extraPlace){
+    note.style.display='block';
+    link.style.display='inline';
+    link.textContent='気象庁で警報・注意報を確認 ↗';
+    note.append(link,el('span','','（自動表示対象外）'));
+    return;
+  }
+  if(r.preview)return info('警報・注意報を確認中…');
+  if(area===''&&!r.partial&&!r.warnFailed)return info('警報・注意報の表示対象は札幌市と石狩市です。');
+  if(!valid||!area)return error('警報・注意報を取得できませんでした。');
+  if(!ws.length&&r.warnFailed!==false)return error('警報・注意報の発表状況を確認できません。');
+  draw.warnExpiry=setTimeout(()=>{
+    if(lastWeatherResp===r)info('警報・注意報の取得から5分経過。最新に更新してください。');
+  },Math.max(0,300000-(Date.now()-r.warnChecked)));
+  // A fresh, successful empty response leaves neither a banner nor its margin.
+  if(!ws.length)return;
+  const fmt=t=>new Date(t+32400000).toISOString().slice(5,16).replace('T',' ');
+  box.style.background=ws.some(x=>x.isWarn)?'#c62828':'#ef6c00';
+  box.style.color='#fff';
+  box.textContent='気象庁（'+area+'） '+ws.map(x=>x.name+(Number.isFinite(x.issued)?'（'+fmt(x.issued)+'）':'')).join(' ／ ');
+  box.append(el('small','display:block','取得 '+fmt(r.warnChecked)+(r.warnFailed?' ／ 最新状況は気象庁で要確認':'')),link);
+  box.style.display='block';
+}
 function draw(r,kz){
   try{
     lastWeatherResp=r;
     showRevision(r);
     const l=r.location,d=r.weather,c=d.current;if(!kz){bLat=mLat=l.lat;bLon=mLon=l.lon;zm=12}
-    const wb=$('warnBox'),ws=r.warnings||[];
-    if(wb){
-            const wa=r.warnArea;
-      wb.style.display='block';
-      const valid=!r.preview&&r.revision===7&&!r.partial&&Array.isArray(r.warnings)&&Number.isFinite(r.warnChecked)&&Math.abs(Date.now()-r.warnChecked)<300000;
-      if(wa!==''&&!valid){
-        wb.style.background='#43576c';wb.style.color='white';wb.textContent=r.preview?'警報・注意報を確認中…':r.warnFailed&&r.revision===7?'警報の更新状況を確認できません。':'警報・注意報を取得できませんでした。';
-      }else if(wa===''){
-        wb.style.background='#43576c';wb.style.color='white';wb.textContent='この場所の警報・注意報は表示対象外です（札幌市・石狩市のみ）。';
-      }else if(!wa){
-        wb.style.background='#43576c';wb.style.color='white';wb.textContent='対象地域を確認できません。';
-      }else if(ws.length){
-        const hasW=ws.some(x=>x.isWarn);
-        wb.style.background=hasW?'#c62828':'#ef6c00';wb.style.color='#fff';
-        wb.textContent='気象庁（'+(wa||'札幌市・石狩市')+'） '+ws.map(x=>x.name+'（'+new Date(x.issued+32400000).toISOString().slice(5,16).replace('T',' ')+'）').join(' ／ ');
-      }else{
-        wb.style.background='#43576c';wb.style.color='white';wb.textContent=(wa||'札幌市・石狩市')+(r.warnFailed?'の最新の発表状況は確認できません。':'の取得データに発表中の警報・注意報はありません。');
-      }
-      if(valid&&wa){
-        const fmt=t=>new Date(t+32400000).toISOString().slice(5,16).replace('T',' ');
-        wb.append(el('small','display:block','取得 '+fmt(r.warnChecked)+(r.warnFailed?' ／ 最新状況は気象庁で要確認':'')));
-      }
-      clearTimeout(draw.warnExpiry);
-      if(valid&&wa)draw.warnExpiry=setTimeout(()=>{
-        wb.style.background='#43576c';wb.textContent='警報・注意報の取得から5分経過。最新に更新してください。';
-        wb.append(link);
-      },Math.max(0,300000-(Date.now()-r.warnChecked)));
-      const link=el('a','color:white;display:block','気象庁で警報・注意報を確認');
-      link.href='https://www.jma.go.jp/bosai/warning/';link.target='_blank';link.rel='noopener';wb.append(link);
-    }
-
+    const ws=Array.isArray(r.warnings)?r.warnings.filter(x=>x&&typeof x.name==='string'&&x.name.trim()):[];
+    const valid=!r.preview&&r.revision===7&&!r.partial&&Array.isArray(r.warnings)&&ws.length===r.warnings.length&&
+      Number.isFinite(r.warnChecked)&&Math.abs(Date.now()-r.warnChecked)<300000;
+    renderWarning(r,ws,valid);
     $('title').textContent=l.name;fms=buildFms(r.radar);
     $('pb').disabled=fms.length<2;$('sl').disabled=fms.length<2;if(fms.length){$('sl').max=fms.length-1;setStep(0)}else{$('tl').textContent='レーダー取得不可';drawRadar(null)}
 
     const cm=Number(c.time.slice(5,7));
-    if($('fc')&&(cm>=11||cm<=3)){
+    if($('fc')&&!r.extraPlace&&(cm>=11||cm<=3)){
       $('fc').style.display='block';
       const f=r.freeze||{}, city=f.city==='石狩市'||l.name==='石狩市';
       const ok=!f.error&&f.ward&&f.labels?.length===2&&f.night&&f.daytime&&f.updated;
@@ -590,7 +652,7 @@ function draw(r,kz){
       d.msmHours===24?'気温・天気・風速・降雪量は気象庁MSM（Open-Meteo経由）。降水確率はOpen-Meteoの自動選択です。':'予報はOpen-Meteoの自動選択です。'
     ].join('\n');
     const week=r.jma?.week, obs=r.jma?.obs;
-    const useSapporo=!!week&&['札幌市北区','札幌市中央区'].includes(l.name);
+    const useSapporo=!!week&&l.name==='札幌市北区';
     const today=c.time.slice(0,10);
     const todayLow=hourlyDayLow(d,today);
     $('dlInfo').textContent=[
@@ -605,7 +667,7 @@ function draw(r,kz){
     const curNight=isNightIso(c.time,l.lat,l.lon);
     ci.wind=c.wind_speed_10m;
     const todayInfo=week?.days?.[c.time.slice(0,10)];
-    const fresh=r.revision===7&&!r.preview&&!r.partial&&!r.warnFailed&&Number.isFinite(r.warnChecked)&&Math.abs(Date.now()-r.warnChecked)<300000;
+    const fresh=valid&&!r.warnFailed;
     const snowAlerts=fresh?ws.filter(x=>x.areas===r.warnArea&&/暴風雪|大雪|風雪/.test(x.name)).map(x=>x.name):[];
     function paintNow(alerts){
       const blizzard=alerts.find(name=>/^暴風雪(特別)?警報$/.test(name));
